@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Termux + Codex Cheat Sheet</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #eee;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+    }
+
+    .sub {
+      color: #bbb;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: #1b1b1b;
+      border: 1px solid #333;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: #62d26f;
+      border: 1px solid rgba(98,210,111,0.4);
+      border-radius: 999px;
+      padding: 4px 8px;
+      margin-bottom: 8px;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+
+    code {
+      display: block;
+      background: #0c0c0c;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 12px;
+      color: #d8ffd8;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+
+    .text {
+      color: #bbb;
+      margin-bottom: 10px;
+    }
+
+    button {
+      border: none;
+      background: #62d26f;
+      color: #081108;
+      font-weight: bold;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>Termux + Codex Cheat Sheet</h1>
+    <p class="sub">Small working reset version.</p>
+
+    <section class="card">
+      <div class="tag">Getting Around</div>
+      <h3>Where am I?</h3>
+      <code id="cmd1">pwd</code>
+      <div class="text">Shows the folder you are currently standing in.</div>
+      <button onclick="copyCmd('cmd1', this)">Copy</button>
+    </section>
+
+    <section class="card">
+      <div class="tag">Git</div>
+      <h3>Check what changed</h3>
+      <code id="cmd2">git status</code>
+      <div class="text">Shows changed files and what Git thinks is happening.</div>
+      <button onclick="copyCmd('cmd2', this)">Copy</button>
+    </section>
+
+    <section class="card">
+      <div class="tag">Local Server</div>
+      <h3>Start local server</h3>
+      <code id="cmd3">python -m http.server 8000</code>
+      <div class="text">Runs a local server so the page works properly in your browser.</div>
+      <button onclick="copyCmd('cmd3', this)">Copy</button>
+    </section>
+  </main>
+
+  <script>
+    async function copyCmd(id, button) {
+      const text = document.getElementById(id).innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+        const oldText = button.textContent;
+        button.textContent = "Copied";
+        setTimeout(() => {
+          button.textContent = oldText;
+        }, 1200);
+      } catch (err) {
+        const oldText = button.textContent;
+        button.textContent = "Copy failed";
+        setTimeout(() => {
+          button.textContent = oldText;
+        }, 1200);
+      }
+    }
+  </script>
+</body>
+</html>
