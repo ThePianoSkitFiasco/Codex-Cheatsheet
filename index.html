@@ -12,176 +12,541 @@
       background: #111;
       color: #eee;
     }
-    .app { max-width: 760px; margin: 0 auto; }
-    h1 { margin-top: 0; }
-    .sub { color: #bbb; margin-bottom: 16px; }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+    }
+
+    .sub {
+      color: #bbb;
+      margin-bottom: 18px;
+    }
 
     .search {
       width: 100%;
-      padding: 12px;
-      margin-bottom: 12px;
-      border-radius: 10px;
+      padding: 14px 16px;
+      border-radius: 14px;
       border: 1px solid #333;
       background: #1b1b1b;
       color: #eee;
+      font-size: 1rem;
+      margin-bottom: 16px;
+      box-sizing: border-box;
     }
 
-    .categories { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .categories {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
     .chip {
-      padding: 8px 12px;
-      border-radius: 999px;
-      background: #1b1b1b;
       border: 1px solid #333;
+      background: #1b1b1b;
+      color: #eee;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
       cursor: pointer;
     }
-    .chip.active { color: #62d26f; border-color: #62d26f; }
+
+    .chip.active {
+      background: rgba(98, 210, 111, 0.12);
+      border-color: rgba(98, 210, 111, 0.5);
+      color: #62d26f;
+    }
+
+    .meta {
+      color: #bbb;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
 
     .card {
       background: #1b1b1b;
       border: 1px solid #333;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: #62d26f;
+      border: 1px solid rgba(98,210,111,0.4);
+      border-radius: 999px;
+      padding: 4px 8px;
+    }
+
+    .type-tag {
+      color: #ffd98b;
+      border-color: rgba(255,217,139,0.35);
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
     }
 
     code {
       display: block;
-      background: #000;
-      padding: 10px;
-      border-radius: 8px;
-      margin: 10px 0;
+      background: #0c0c0c;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 12px;
       color: #d8ffd8;
       white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 10px;
     }
 
-    .btn { padding: 10px; border: none; border-radius: 8px; margin-right: 6px; }
-    .copy { background: #62d26f; }
-    .pin { background: #333; color: #fff; }
+    .text {
+      color: #bbb;
+      margin-bottom: 10px;
+    }
 
-    .tip { background: #222; padding: 8px; border-left: 3px solid #62d26f; margin-top: 8px; }
-    .warn { background: #300; padding: 8px; border-left: 3px solid #f66; margin-top: 8px; }
+    .tip {
+      color: #eee;
+      background: #242424;
+      border-left: 4px solid #62d26f;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
 
-    h2 { margin-top: 20px; }
+    .warning {
+      color: #ffd6d6;
+      background: rgba(255, 138, 138, 0.08);
+      border-left: 4px solid #ff8a8a;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+
+    button.copy-btn {
+      border: none;
+      background: #62d26f;
+      color: #081108;
+      font-weight: bold;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .empty {
+      color: #bbb;
+      border: 1px dashed #333;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(255,255,255,0.02);
+    }
   </style>
 </head>
 <body>
-<div class="app">
-  <h1>Termux + Codex Cheat Sheet</h1>
-  <p class="sub">Search, filter, copy, and pin your commands.</p>
+  <main class="app">
+    <h1>Termux + Codex Cheat Sheet</h1>
+    <p class="sub">Search, filter, and copy the commands you actually use.</p>
 
-  <input id="search" class="search" placeholder="Search..." />
-  <div id="cats" class="categories"></div>
-  <div id="list"></div>
-</div>
+    <input
+      id="searchInput"
+      class="search"
+      type="text"
+      placeholder="Search commands or prompts..."
+    >
 
-<script>
-const items = [
-  {category:"Getting Around",type:"Command",title:"Where am I?",command:"pwd",explanation:"Shows your current folder."},
-  {category:"Getting Around",type:"Command",title:"List files",command:"ls -la",explanation:"Shows all files including hidden ones."},
-  {category:"Git",type:"Command",title:"Check status",command:"git status",explanation:"Shows changed files."},
-  {category:"Git",type:"Command",title:"Save changes",command:"git add .\\ngit commit -m \"update\"\\ngit push",explanation:"Basic git save flow."},
-  {category:"Files",type:"Command",title:"Create file",command:"touch index.html",explanation:"Creates a file."},
-  {category:"Files",type:"Command",title:"Edit file",command:"nano index.html",explanation:"Opens editor."},
-  {category:"Server",type:"Command",title:"Start server",command:"python -m http.server 8000",explanation:"Runs local server."},
-  {category:"Server",type:"Command",title:"Open server",command:"termux-open-url http://127.0.0.1:8000",explanation:"Opens browser."},
-  {category:"Codex",type:"Prompt",title:"Plan first",command:"Do not code yet. Break task down step by step.",explanation:"Stops AI chaos."},
-  {category:"Danger",type:"Command",title:"Delete folder",command:"rm -rf foldername",explanation:"Deletes everything inside.",warning:"No undo."}
-];
+    <div id="categoryBar" class="categories"></div>
+    <div id="meta" class="meta"></div>
+    <section id="cardList"></section>
+  </main>
 
-let pins = JSON.parse(localStorage.getItem("pins")||"[]");
-let active="All";
+  <script>
+    const items = [
+      {
+        category: "Getting Around",
+        type: "Command",
+        title: "Where am I?",
+        command: "pwd",
+        explanation: "Shows the folder you are currently standing in.",
+        tip: "Use this when lost.",
+        warning: ""
+      },
+      {
+        category: "Getting Around",
+        type: "Command",
+        title: "Show files here",
+        command: "ls",
+        explanation: "Lists the files and folders in the current place.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Getting Around",
+        type: "Command",
+        title: "Show all files, including hidden ones",
+        command: "ls -la",
+        explanation: "Shows visible and hidden files like .git.",
+        tip: "Useful for checking what is really there.",
+        warning: ""
+      },
+      {
+        category: "Getting Around",
+        type: "Command",
+        title: "Go back one folder",
+        command: "cd ..",
+        explanation: "Moves you up one folder level.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Getting Around",
+        type: "Command",
+        title: "Go home",
+        command: "cd ~",
+        explanation: "Takes you back to your main Termux home folder.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Termux Setup",
+        type: "Command",
+        title: "Allow Termux to access phone storage",
+        command: "termux-setup-storage",
+        explanation: "Lets Termux access files on your phone storage.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Termux Setup",
+        type: "Command",
+        title: "Update and upgrade packages",
+        command: "pkg update && pkg upgrade -y",
+        explanation: "Refreshes package lists and upgrades installed packages.",
+        tip: "Good first step on a fresh setup.",
+        warning: ""
+      },
+      {
+        category: "Termux Setup",
+        type: "Command",
+        title: "Install Git and Node",
+        command: "pkg install git nodejs-lts -y",
+        explanation: "Installs Git and Node for repos and CLI tools.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Files & Folders",
+        type: "Command",
+        title: "Make folder and enter it",
+        command: "mkdir -p my-project && cd my-project",
+        explanation: "Creates a folder if needed and moves into it.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Files & Folders",
+        type: "Command",
+        title: "Create empty HTML file",
+        command: "touch index.html",
+        explanation: "Creates an empty index.html file.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Files & Folders",
+        type: "Command",
+        title: "Open file in nano",
+        command: "nano index.html",
+        explanation: "Opens a file in a simple terminal editor.",
+        tip: "Safer than giant paste blocks on mobile.",
+        warning: ""
+      },
+      {
+        category: "Git",
+        type: "Command",
+        title: "Start Git in this folder",
+        command: "git init",
+        explanation: "Turns the current folder into a Git repo.",
+        tip: "Run this inside the correct project folder.",
+        warning: ""
+      },
+      {
+        category: "Git",
+        type: "Command",
+        title: "Check what changed",
+        command: "git status",
+        explanation: "Shows changed files and what Git thinks is happening.",
+        tip: "Use this before add, commit, or push.",
+        warning: ""
+      },
+      {
+        category: "Git",
+        type: "Command",
+        title: "Add all changes",
+        command: "git add .",
+        explanation: "Stages all changed files so they are ready to commit.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Git",
+        type: "Command",
+        title: "Commit your changes",
+        command: "git commit -m \"update\"",
+        explanation: "Creates a saved checkpoint with a message.",
+        tip: "Replace update with a better message when possible.",
+        warning: ""
+      },
+      {
+        category: "Git",
+        type: "Command",
+        title: "Push to remote",
+        command: "git push",
+        explanation: "Uploads your committed changes to the remote repo.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Local Server",
+        type: "Command",
+        title: "Start local server",
+        command: "python -m http.server 8000",
+        explanation: "Runs a local server so the page works properly in your browser.",
+        tip: "Needed for copy buttons on mobile.",
+        warning: ""
+      },
+      {
+        category: "Local Server",
+        type: "Command",
+        title: "Open local page from Termux",
+        command: "termux-open-url http://127.0.0.1:8000",
+        explanation: "Opens your local project in the browser from Termux.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Local Server",
+        type: "Command",
+        title: "Browser address for local page",
+        command: "http://127.0.0.1:8000",
+        explanation: "Type this in the browser when the local server is running.",
+        tip: "This is a browser address, not a terminal command.",
+        warning: ""
+      },
+      {
+        category: "Codex Prompt",
+        type: "Prompt",
+        title: "Plan before coding",
+        command: "Do not code yet. First:\n1. break down the task\n2. list files affected\n3. give a small step-by-step plan\n4. mention risks or gotchas\nKeep it short and practical.",
+        explanation: "Makes the AI plan first instead of barging in and making a mess.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Codex Prompt",
+        type: "Prompt",
+        title: "Fix only one step",
+        command: "Only implement the specific step I ask for.\nDo not refactor unrelated files.\nDo not expand scope.\nShow the exact code change.",
+        explanation: "Stops the AI from wandering off into a full rewrite.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Codex Prompt",
+        type: "Prompt",
+        title: "Explain this error simply",
+        command: "Explain this error in simple terms. Tell me:\n1. what is wrong\n2. what file is causing it\n3. the smallest fix\n4. exactly what to change\nDo not rewrite the whole project.",
+        explanation: "Useful when you want a plain-English fix instead of a lecture.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Copy Whole Sequence",
+        type: "Command",
+        title: "Basic Git save flow",
+        command: "git status\ngit add .\ngit commit -m \"update\"\ngit push",
+        explanation: "Standard save and upload flow.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Copy Whole Sequence",
+        type: "Command",
+        title: "Fresh project setup",
+        command: "mkdir my-project\ncd my-project\ngit init\ntouch index.html",
+        explanation: "Creates a project folder, enters it, starts Git, and makes a starter file.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Danger Zone",
+        type: "Command",
+        title: "Delete folder and everything inside it",
+        command: "rm -rf foldername",
+        explanation: "Deletes a folder and all contents inside it.",
+        tip: "",
+        warning: "Danger: destructive command. No undo."
+      }
+    ];
 
-const cats = ["All",...new Set(items.map(i=>i.category))];
-const catDiv = document.getElementById("cats");
-const list = document.getElementById("list");
-const search = document.getElementById("search");
+    const searchInput = document.getElementById("searchInput");
+    const categoryBar = document.getElementById("categoryBar");
+    const meta = document.getElementById("meta");
+    const cardList = document.getElementById("cardList");
 
-function save(){localStorage.setItem("pins",JSON.stringify(pins));}
+    const categories = ["All", ...new Set(items.map(item => item.category))];
+    let activeCategory = "All";
 
-function togglePin(i){
-  pins.includes(i)?pins=pins.filter(x=>x!==i):pins.push(i);
-  save(); render();
-}
+    async function copyText(text, button) {
+      try {
+        await navigator.clipboard.writeText(text);
+        const oldText = button.textContent;
+        button.textContent = "Copied";
+        setTimeout(() => {
+          button.textContent = oldText;
+        }, 1200);
+      } catch (err) {
+        const oldText = button.textContent;
+        button.textContent = "Copy failed";
+        setTimeout(() => {
+          button.textContent = oldText;
+        }, 1200);
+      }
+    }
 
-function copy(text,btn){
-  navigator.clipboard.writeText(text.replace(/\\n/g,"\n"));
-  btn.textContent="Copied";
-  setTimeout(()=>btn.textContent="Copy",1000);
-}
+    function renderCategoryButtons() {
+      categoryBar.innerHTML = "";
 
-function renderCats(){
-  catDiv.innerHTML="";
-  cats.forEach(c=>{
-    const b=document.createElement("div");
-    b.className="chip"+(c===active?" active":"");
-    b.textContent=c;
-    b.onclick=()=>{active=c;renderCats();render();}
-    catDiv.appendChild(b);
-  });
-}
+      categories.forEach(category => {
+        const button = document.createElement("button");
+        button.className = "chip" + (category === activeCategory ? " active" : "");
+        button.type = "button";
+        button.textContent = category;
 
-function render(){
-  const term=search.value.toLowerCase();
+        button.addEventListener("click", () => {
+          activeCategory = category;
+          renderCategoryButtons();
+          renderCards();
+        });
 
-  const filtered=items.map((i,idx)=>({...i,id:idx})).filter(i=>{
-    const matchCat=active==="All"||i.category===active;
-    const matchSearch=(i.title+i.command+i.explanation).toLowerCase().includes(term);
-    return matchCat&&matchSearch;
-  });
+        categoryBar.appendChild(button);
+      });
+    }
 
-  list.innerHTML="";
+    function getFilteredItems() {
+      const term = searchInput.value.toLowerCase();
 
-  const pinned=filtered.filter(i=>pins.includes(i.id));
-  if(pinned.length){
-    const h=document.createElement("h2"); h.textContent="Pinned";
-    list.appendChild(h);
-    pinned.forEach(draw);
-  }
+      return items.filter(item => {
+        const matchesCategory =
+          activeCategory === "All" || item.category === activeCategory;
 
-  filtered.forEach(i=>{
-    if(!pins.includes(i.id)) draw(i);
-  });
-}
+        const haystack = [
+          item.category,
+          item.type,
+          item.title,
+          item.command,
+          item.explanation,
+          item.tip,
+          item.warning
+        ].join(" ").toLowerCase();
 
-function draw(i){
-  const card=document.createElement("div");
-  card.className="card";
+        const matchesSearch = haystack.includes(term);
 
-  const title=document.createElement("h3");
-  title.textContent=i.title;
+        return matchesCategory && matchesSearch;
+      });
+    }
 
-  const code=document.createElement("code");
-  code.textContent=i.command.replace(/\\n/g,"\n");
+    function renderCards() {
+      const filtered = getFilteredItems();
 
-  const text=document.createElement("div");
-  text.textContent=i.explanation;
+      meta.textContent = filtered.length + " item" + (filtered.length === 1 ? "" : "s");
 
-  const copyBtn=document.createElement("button");
-  copyBtn.className="btn copy";
-  copyBtn.textContent="Copy";
-  copyBtn.onclick=()=>copy(i.command,copyBtn);
+      if (!filtered.length) {
+        cardList.innerHTML = '<div class="empty">Nothing matched.</div>';
+        return;
+      }
 
-  const pinBtn=document.createElement("button");
-  pinBtn.className="btn pin";
-  pinBtn.textContent=pins.includes(i.id)?"★":"☆";
-  pinBtn.onclick=()=>togglePin(i.id);
+      cardList.innerHTML = "";
 
-  card.append(title,code,text,copyBtn,pinBtn);
+      filtered.forEach(item => {
+        const card = document.createElement("section");
+        card.className = "card";
 
-  if(i.warning){
-    const w=document.createElement("div");
-    w.className="warn";
-    w.textContent=i.warning;
-    card.appendChild(w);
-  }
+        const tagRow = document.createElement("div");
+        tagRow.className = "tag-row";
 
-  list.appendChild(card);
-}
+        const catTag = document.createElement("div");
+        catTag.className = "tag";
+        catTag.textContent = item.category;
 
-search.oninput=render;
+        const typeTag = document.createElement("div");
+        typeTag.className = "tag type-tag";
+        typeTag.textContent = item.type;
 
-renderCats();
-render();
-</script>
+        tagRow.appendChild(catTag);
+        tagRow.appendChild(typeTag);
+
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+
+        const code = document.createElement("code");
+        code.textContent = item.command;
+
+        const text = document.createElement("div");
+        text.className = "text";
+        text.textContent = item.explanation;
+
+        const button = document.createElement("button");
+        button.className = "copy-btn";
+        button.textContent = "Copy";
+        button.addEventListener("click", () => copyText(item.command, button));
+
+        card.appendChild(tagRow);
+        card.appendChild(title);
+        card.appendChild(code);
+        card.appendChild(text);
+
+        if (item.tip) {
+          const tip = document.createElement("div");
+          tip.className = "tip";
+          tip.textContent = "Tip: " + item.tip;
+          card.appendChild(tip);
+        }
+
+        if (item.warning) {
+          const warning = document.createElement("div");
+          warning.className = "warning";
+          warning.textContent = item.warning;
+          card.appendChild(warning);
+        }
+
+        card.appendChild(button);
+        cardList.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", renderCards);
+
+    renderCategoryButtons();
+    renderCards();
+  </script>
 </body>
 </html>
