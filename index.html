@@ -130,6 +130,16 @@
       font-size: 0.92rem;
     }
 
+    .warning {
+      color: #ffd6d6;
+      background: rgba(255, 138, 138, 0.08);
+      border-left: 4px solid #ff8a8a;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+
     button.copy-btn {
       border: none;
       background: #62d26f;
@@ -154,7 +164,7 @@
 <body>
   <main class="app">
     <h1>Termux + Codex Cheat Sheet</h1>
-    <p class="sub">Small working version with search, copy, and category filters.</p>
+    <p class="sub">Search, filter, and copy the commands you actually use.</p>
 
     <input
       id="searchInput"
@@ -176,7 +186,8 @@
         title: "Where am I?",
         command: "pwd",
         explanation: "Shows the folder you are currently standing in.",
-        tip: "Use this when lost."
+        tip: "Use this when lost.",
+        warning: ""
       },
       {
         category: "Getting Around",
@@ -184,7 +195,98 @@
         title: "Show files here",
         command: "ls",
         explanation: "Lists the files and folders in the current place.",
-        tip: ""
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Getting Around",
+        type: "Command",
+        title: "Show all files, including hidden ones",
+        command: "ls -la",
+        explanation: "Shows visible and hidden files like .git.",
+        tip: "Useful for checking what is really there.",
+        warning: ""
+      },
+      {
+        category: "Getting Around",
+        type: "Command",
+        title: "Go back one folder",
+        command: "cd ..",
+        explanation: "Moves you up one folder level.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Getting Around",
+        type: "Command",
+        title: "Go home",
+        command: "cd ~",
+        explanation: "Takes you back to your main Termux home folder.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Termux Setup",
+        type: "Command",
+        title: "Allow Termux to access phone storage",
+        command: "termux-setup-storage",
+        explanation: "Lets Termux access files on your phone storage.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Termux Setup",
+        type: "Command",
+        title: "Update and upgrade packages",
+        command: "pkg update && pkg upgrade -y",
+        explanation: "Refreshes package lists and upgrades installed packages.",
+        tip: "Good first step on a fresh setup.",
+        warning: ""
+      },
+      {
+        category: "Termux Setup",
+        type: "Command",
+        title: "Install Git and Node",
+        command: "pkg install git nodejs-lts -y",
+        explanation: "Installs Git and Node for repos and CLI tools.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Files & Folders",
+        type: "Command",
+        title: "Make folder and enter it",
+        command: "mkdir -p my-project && cd my-project",
+        explanation: "Creates a folder if needed and moves into it.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Files & Folders",
+        type: "Command",
+        title: "Create empty HTML file",
+        command: "touch index.html",
+        explanation: "Creates an empty index.html file.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Files & Folders",
+        type: "Command",
+        title: "Open file in nano",
+        command: "nano index.html",
+        explanation: "Opens a file in a simple terminal editor.",
+        tip: "Safer than giant paste blocks on mobile.",
+        warning: ""
+      },
+      {
+        category: "Git",
+        type: "Command",
+        title: "Start Git in this folder",
+        command: "git init",
+        explanation: "Turns the current folder into a Git repo.",
+        tip: "Run this inside the correct project folder.",
+        warning: ""
       },
       {
         category: "Git",
@@ -192,7 +294,8 @@
         title: "Check what changed",
         command: "git status",
         explanation: "Shows changed files and what Git thinks is happening.",
-        tip: "Use this before add, commit, or push."
+        tip: "Use this before add, commit, or push.",
+        warning: ""
       },
       {
         category: "Git",
@@ -200,7 +303,26 @@
         title: "Add all changes",
         command: "git add .",
         explanation: "Stages all changed files so they are ready to commit.",
-        tip: ""
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Git",
+        type: "Command",
+        title: "Commit your changes",
+        command: "git commit -m \"update\"",
+        explanation: "Creates a saved checkpoint with a message.",
+        tip: "Replace update with a better message when possible.",
+        warning: ""
+      },
+      {
+        category: "Git",
+        type: "Command",
+        title: "Push to remote",
+        command: "git push",
+        explanation: "Uploads your committed changes to the remote repo.",
+        tip: "",
+        warning: ""
       },
       {
         category: "Local Server",
@@ -208,7 +330,8 @@
         title: "Start local server",
         command: "python -m http.server 8000",
         explanation: "Runs a local server so the page works properly in your browser.",
-        tip: "Needed for copy buttons on mobile."
+        tip: "Needed for copy buttons on mobile.",
+        warning: ""
       },
       {
         category: "Local Server",
@@ -216,7 +339,17 @@
         title: "Open local page from Termux",
         command: "termux-open-url http://127.0.0.1:8000",
         explanation: "Opens your local project in the browser from Termux.",
-        tip: ""
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Local Server",
+        type: "Command",
+        title: "Browser address for local page",
+        command: "http://127.0.0.1:8000",
+        explanation: "Type this in the browser when the local server is running.",
+        tip: "This is a browser address, not a terminal command.",
+        warning: ""
       },
       {
         category: "Codex Prompt",
@@ -224,7 +357,8 @@
         title: "Plan before coding",
         command: "Do not code yet. First:\n1. break down the task\n2. list files affected\n3. give a small step-by-step plan\n4. mention risks or gotchas\nKeep it short and practical.",
         explanation: "Makes the AI plan first instead of barging in and making a mess.",
-        tip: ""
+        tip: "",
+        warning: ""
       },
       {
         category: "Codex Prompt",
@@ -232,7 +366,17 @@
         title: "Fix only one step",
         command: "Only implement the specific step I ask for.\nDo not refactor unrelated files.\nDo not expand scope.\nShow the exact code change.",
         explanation: "Stops the AI from wandering off into a full rewrite.",
-        tip: ""
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Codex Prompt",
+        type: "Prompt",
+        title: "Explain this error simply",
+        command: "Explain this error in simple terms. Tell me:\n1. what is wrong\n2. what file is causing it\n3. the smallest fix\n4. exactly what to change\nDo not rewrite the whole project.",
+        explanation: "Useful when you want a plain-English fix instead of a lecture.",
+        tip: "",
+        warning: ""
       },
       {
         category: "Copy Whole Sequence",
@@ -240,7 +384,26 @@
         title: "Basic Git save flow",
         command: "git status\ngit add .\ngit commit -m \"update\"\ngit push",
         explanation: "Standard save and upload flow.",
-        tip: ""
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Copy Whole Sequence",
+        type: "Command",
+        title: "Fresh project setup",
+        command: "mkdir my-project\ncd my-project\ngit init\ntouch index.html",
+        explanation: "Creates a project folder, enters it, starts Git, and makes a starter file.",
+        tip: "",
+        warning: ""
+      },
+      {
+        category: "Danger Zone",
+        type: "Command",
+        title: "Delete folder and everything inside it",
+        command: "rm -rf foldername",
+        explanation: "Deletes a folder and all contents inside it.",
+        tip: "",
+        warning: "Danger: destructive command. No undo."
       }
     ];
 
@@ -301,7 +464,8 @@
           item.title,
           item.command,
           item.explanation,
-          item.tip
+          item.tip,
+          item.warning
         ].join(" ").toLowerCase();
 
         const matchesSearch = haystack.includes(term);
@@ -365,6 +529,13 @@
           tip.className = "tip";
           tip.textContent = "Tip: " + item.tip;
           card.appendChild(tip);
+        }
+
+        if (item.warning) {
+          const warning = document.createElement("div");
+          warning.className = "warning";
+          warning.textContent = item.warning;
+          card.appendChild(warning);
         }
 
         card.appendChild(button);
