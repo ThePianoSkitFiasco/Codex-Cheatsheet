@@ -40,6 +40,29 @@
       box-sizing: border-box;
     }
 
+    .categories {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      border: 1px solid #333;
+      background: #1b1b1b;
+      color: #eee;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(98, 210, 111, 0.12);
+      border-color: rgba(98, 210, 111, 0.5);
+      color: #62d26f;
+    }
+
     .meta {
       color: #bbb;
       margin-bottom: 14px;
@@ -107,7 +130,7 @@
       font-size: 0.92rem;
     }
 
-    button {
+    button.copy-btn {
       border: none;
       background: #62d26f;
       color: #081108;
@@ -115,6 +138,7 @@
       padding: 12px 16px;
       border-radius: 12px;
       font-size: 0.95rem;
+      cursor: pointer;
     }
 
     .empty {
@@ -130,7 +154,7 @@
 <body>
   <main class="app">
     <h1>Termux + Codex Cheat Sheet</h1>
-    <p class="sub">Small working version with real data cards.</p>
+    <p class="sub">Small working version with search, copy, and category filters.</p>
 
     <input
       id="searchInput"
@@ -139,6 +163,7 @@
       placeholder="Search commands or prompts..."
     >
 
+    <div id="categoryBar" class="categories"></div>
     <div id="meta" class="meta"></div>
     <section id="cardList"></section>
   </main>
@@ -170,6 +195,14 @@
         tip: "Use this before add, commit, or push."
       },
       {
+        category: "Git",
+        type: "Command",
+        title: "Add all changes",
+        command: "git add .",
+        explanation: "Stages all changed files so they are ready to commit.",
+        tip: ""
+      },
+      {
         category: "Local Server",
         type: "Command",
         title: "Start local server",
@@ -178,11 +211,27 @@
         tip: "Needed for copy buttons on mobile."
       },
       {
+        category: "Local Server",
+        type: "Command",
+        title: "Open local page from Termux",
+        command: "termux-open-url http://127.0.0.1:8000",
+        explanation: "Opens your local project in the browser from Termux.",
+        tip: ""
+      },
+      {
         category: "Codex Prompt",
         type: "Prompt",
         title: "Plan before coding",
         command: "Do not code yet. First:\n1. break down the task\n2. list files affected\n3. give a small step-by-step plan\n4. mention risks or gotchas\nKeep it short and practical.",
-        explanation: "Makes the AI plan first instead of barging in and redecorating.",
+        explanation: "Makes the AI plan first instead of barging in and making a mess.",
+        tip: ""
+      },
+      {
+        category: "Codex Prompt",
+        type: "Prompt",
+        title: "Fix only one step",
+        command: "Only implement the specific step I ask for.\nDo not refactor unrelated files.\nDo not expand scope.\nShow the exact code change.",
+        explanation: "Stops the AI from wandering off into a full rewrite.",
         tip: ""
       },
       {
@@ -196,8 +245,12 @@
     ];
 
     const searchInput = document.getElementById("searchInput");
+    const categoryBar = document.getElementById("categoryBar");
     const meta = document.getElementById("meta");
     const cardList = document.getElementById("cardList");
+
+    const categories = ["All", ...new Set(items.map(item => item.category))];
+    let activeCategory = "All";
 
     async function copyText(text, button) {
       try {
@@ -216,10 +269,32 @@
       }
     }
 
-    function renderCards() {
+    function renderCategoryButtons() {
+      categoryBar.innerHTML = "";
+
+      categories.forEach(category => {
+        const button = document.createElement("button");
+        button.className = "chip" + (category === activeCategory ? " active" : "");
+        button.type = "button";
+        button.textContent = category;
+
+        button.addEventListener("click", () => {
+          activeCategory = category;
+          renderCategoryButtons();
+          renderCards();
+        });
+
+        categoryBar.appendChild(button);
+      });
+    }
+
+    function getFilteredItems() {
       const term = searchInput.value.toLowerCase();
 
-      const filtered = items.filter(item => {
+      return items.filter(item => {
+        const matchesCategory =
+          activeCategory === "All" || item.category === activeCategory;
+
         const haystack = [
           item.category,
           item.type,
@@ -229,8 +304,14 @@
           item.tip
         ].join(" ").toLowerCase();
 
-        return haystack.includes(term);
+        const matchesSearch = haystack.includes(term);
+
+        return matchesCategory && matchesSearch;
       });
+    }
+
+    function renderCards() {
+      const filtered = getFilteredItems();
 
       meta.textContent = filtered.length + " item" + (filtered.length === 1 ? "" : "s");
 
@@ -241,7 +322,7 @@
 
       cardList.innerHTML = "";
 
-      filtered.forEach((item, index) => {
+      filtered.forEach(item => {
         const card = document.createElement("section");
         card.className = "card";
 
@@ -263,7 +344,6 @@
         title.textContent = item.title;
 
         const code = document.createElement("code");
-        code.id = "cmd-" + index;
         code.textContent = item.command;
 
         const text = document.createElement("div");
@@ -271,6 +351,7 @@
         text.textContent = item.explanation;
 
         const button = document.createElement("button");
+        button.className = "copy-btn";
         button.textContent = "Copy";
         button.addEventListener("click", () => copyText(item.command, button));
 
@@ -292,6 +373,8 @@
     }
 
     searchInput.addEventListener("input", renderCards);
+
+    renderCategoryButtons();
     renderCards();
   </script>
 </body>
