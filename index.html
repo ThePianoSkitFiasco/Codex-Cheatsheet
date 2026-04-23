@@ -23,6 +23,12 @@
       font-size: 1.6rem;
     }
 
+    h2 {
+      margin-top: 22px;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
     .sub {
       color: #bbb;
       margin-bottom: 18px;
@@ -140,7 +146,13 @@
       font-size: 0.92rem;
     }
 
-    button.copy-btn {
+    .button-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.action-btn {
       border: none;
       background: #62d26f;
       color: #081108;
@@ -149,6 +161,11 @@
       border-radius: 12px;
       font-size: 0.95rem;
       cursor: pointer;
+    }
+
+    button.star-btn {
+      background: #2c2c2c;
+      color: #f5d76e;
     }
 
     .empty {
@@ -164,7 +181,7 @@
 <body>
   <main class="app">
     <h1>Termux + Codex Cheat Sheet</h1>
-    <p class="sub">Search, filter, and copy the commands you actually use.</p>
+    <p class="sub">Search, filter, copy, and favourite the commands you actually use.</p>
 
     <input
       id="searchInput"
@@ -181,6 +198,7 @@
   <script>
     const items = [
       {
+        id: "where-am-i",
         category: "Getting Around",
         type: "Command",
         title: "Where am I?",
@@ -190,6 +208,7 @@
         warning: ""
       },
       {
+        id: "show-files-here",
         category: "Getting Around",
         type: "Command",
         title: "Show files here",
@@ -199,6 +218,7 @@
         warning: ""
       },
       {
+        id: "show-all-files",
         category: "Getting Around",
         type: "Command",
         title: "Show all files, including hidden ones",
@@ -208,6 +228,7 @@
         warning: ""
       },
       {
+        id: "go-back-one-folder",
         category: "Getting Around",
         type: "Command",
         title: "Go back one folder",
@@ -217,6 +238,7 @@
         warning: ""
       },
       {
+        id: "go-home",
         category: "Getting Around",
         type: "Command",
         title: "Go home",
@@ -226,6 +248,7 @@
         warning: ""
       },
       {
+        id: "termux-storage",
         category: "Termux Setup",
         type: "Command",
         title: "Allow Termux to access phone storage",
@@ -235,6 +258,7 @@
         warning: ""
       },
       {
+        id: "termux-update-upgrade",
         category: "Termux Setup",
         type: "Command",
         title: "Update and upgrade packages",
@@ -244,6 +268,7 @@
         warning: ""
       },
       {
+        id: "install-git-node",
         category: "Termux Setup",
         type: "Command",
         title: "Install Git and Node",
@@ -253,6 +278,7 @@
         warning: ""
       },
       {
+        id: "make-folder-and-enter",
         category: "Files & Folders",
         type: "Command",
         title: "Make folder and enter it",
@@ -262,6 +288,7 @@
         warning: ""
       },
       {
+        id: "create-empty-html",
         category: "Files & Folders",
         type: "Command",
         title: "Create empty HTML file",
@@ -271,6 +298,7 @@
         warning: ""
       },
       {
+        id: "open-file-in-nano",
         category: "Files & Folders",
         type: "Command",
         title: "Open file in nano",
@@ -280,6 +308,7 @@
         warning: ""
       },
       {
+        id: "git-init",
         category: "Git",
         type: "Command",
         title: "Start Git in this folder",
@@ -289,6 +318,7 @@
         warning: ""
       },
       {
+        id: "git-status",
         category: "Git",
         type: "Command",
         title: "Check what changed",
@@ -298,6 +328,7 @@
         warning: ""
       },
       {
+        id: "git-add-all",
         category: "Git",
         type: "Command",
         title: "Add all changes",
@@ -307,6 +338,7 @@
         warning: ""
       },
       {
+        id: "git-commit",
         category: "Git",
         type: "Command",
         title: "Commit your changes",
@@ -316,6 +348,7 @@
         warning: ""
       },
       {
+        id: "git-push",
         category: "Git",
         type: "Command",
         title: "Push to remote",
@@ -325,6 +358,7 @@
         warning: ""
       },
       {
+        id: "start-local-server",
         category: "Local Server",
         type: "Command",
         title: "Start local server",
@@ -334,6 +368,7 @@
         warning: ""
       },
       {
+        id: "open-local-page",
         category: "Local Server",
         type: "Command",
         title: "Open local page from Termux",
@@ -343,6 +378,7 @@
         warning: ""
       },
       {
+        id: "local-browser-address",
         category: "Local Server",
         type: "Command",
         title: "Browser address for local page",
@@ -352,6 +388,7 @@
         warning: ""
       },
       {
+        id: "plan-before-coding",
         category: "Codex Prompt",
         type: "Prompt",
         title: "Plan before coding",
@@ -361,6 +398,7 @@
         warning: ""
       },
       {
+        id: "fix-only-one-step",
         category: "Codex Prompt",
         type: "Prompt",
         title: "Fix only one step",
@@ -370,6 +408,7 @@
         warning: ""
       },
       {
+        id: "explain-error-simply",
         category: "Codex Prompt",
         type: "Prompt",
         title: "Explain this error simply",
@@ -379,6 +418,7 @@
         warning: ""
       },
       {
+        id: "basic-git-save-flow",
         category: "Copy Whole Sequence",
         type: "Command",
         title: "Basic Git save flow",
@@ -388,6 +428,7 @@
         warning: ""
       },
       {
+        id: "fresh-project-setup",
         category: "Copy Whole Sequence",
         type: "Command",
         title: "Fresh project setup",
@@ -397,6 +438,7 @@
         warning: ""
       },
       {
+        id: "danger-delete-folder",
         category: "Danger Zone",
         type: "Command",
         title: "Delete folder and everything inside it",
@@ -414,6 +456,21 @@
 
     const categories = ["All", ...new Set(items.map(item => item.category))];
     let activeCategory = "All";
+    let favouriteIds = JSON.parse(localStorage.getItem("favouriteIds") || "[]");
+
+    function saveFavourites() {
+      localStorage.setItem("favouriteIds", JSON.stringify(favouriteIds));
+    }
+
+    function toggleFavourite(id) {
+      if (favouriteIds.includes(id)) {
+        favouriteIds = favouriteIds.filter(itemId => itemId !== id);
+      } else {
+        favouriteIds.push(id);
+      }
+      saveFavourites();
+      renderCards();
+    }
 
     async function copyText(text, button) {
       try {
@@ -474,6 +531,86 @@
       });
     }
 
+    function createCard(item) {
+      const card = document.createElement("section");
+      card.className = "card";
+
+      const tagRow = document.createElement("div");
+      tagRow.className = "tag-row";
+
+      const catTag = document.createElement("div");
+      catTag.className = "tag";
+      catTag.textContent = item.category;
+
+      const typeTag = document.createElement("div");
+      typeTag.className = "tag type-tag";
+      typeTag.textContent = item.type;
+
+      tagRow.appendChild(catTag);
+      tagRow.appendChild(typeTag);
+
+      const title = document.createElement("h3");
+      title.textContent = item.title;
+
+      const code = document.createElement("code");
+      code.textContent = item.command;
+
+      const text = document.createElement("div");
+      text.className = "text";
+      text.textContent = item.explanation;
+
+      const buttonRow = document.createElement("div");
+      buttonRow.className = "button-row";
+
+      const copyButton = document.createElement("button");
+      copyButton.className = "action-btn";
+      copyButton.textContent = "Copy";
+      copyButton.addEventListener("click", () => copyText(item.command, copyButton));
+
+      const starButton = document.createElement("button");
+      starButton.className = "action-btn star-btn";
+      starButton.textContent = favouriteIds.includes(item.id) ? "★ Favourited" : "☆ Favourite";
+      starButton.addEventListener("click", () => toggleFavourite(item.id));
+
+      buttonRow.appendChild(copyButton);
+      buttonRow.appendChild(starButton);
+
+      card.appendChild(tagRow);
+      card.appendChild(title);
+      card.appendChild(code);
+      card.appendChild(text);
+
+      if (item.tip) {
+        const tip = document.createElement("div");
+        tip.className = "tip";
+        tip.textContent = "Tip: " + item.tip;
+        card.appendChild(tip);
+      }
+
+      if (item.warning) {
+        const warning = document.createElement("div");
+        warning.className = "warning";
+        warning.textContent = item.warning;
+        card.appendChild(warning);
+      }
+
+      card.appendChild(buttonRow);
+
+      return card;
+    }
+
+    function appendSection(titleText, sectionItems) {
+      if (!sectionItems.length) return;
+
+      const heading = document.createElement("h2");
+      heading.textContent = titleText;
+      cardList.appendChild(heading);
+
+      sectionItems.forEach(item => {
+        cardList.appendChild(createCard(item));
+      });
+    }
+
     function renderCards() {
       const filtered = getFilteredItems();
 
@@ -486,61 +623,11 @@
 
       cardList.innerHTML = "";
 
-      filtered.forEach(item => {
-        const card = document.createElement("section");
-        card.className = "card";
+      const favourites = filtered.filter(item => favouriteIds.includes(item.id));
+      const normalItems = filtered.filter(item => !favouriteIds.includes(item.id));
 
-        const tagRow = document.createElement("div");
-        tagRow.className = "tag-row";
-
-        const catTag = document.createElement("div");
-        catTag.className = "tag";
-        catTag.textContent = item.category;
-
-        const typeTag = document.createElement("div");
-        typeTag.className = "tag type-tag";
-        typeTag.textContent = item.type;
-
-        tagRow.appendChild(catTag);
-        tagRow.appendChild(typeTag);
-
-        const title = document.createElement("h3");
-        title.textContent = item.title;
-
-        const code = document.createElement("code");
-        code.textContent = item.command;
-
-        const text = document.createElement("div");
-        text.className = "text";
-        text.textContent = item.explanation;
-
-        const button = document.createElement("button");
-        button.className = "copy-btn";
-        button.textContent = "Copy";
-        button.addEventListener("click", () => copyText(item.command, button));
-
-        card.appendChild(tagRow);
-        card.appendChild(title);
-        card.appendChild(code);
-        card.appendChild(text);
-
-        if (item.tip) {
-          const tip = document.createElement("div");
-          tip.className = "tip";
-          tip.textContent = "Tip: " + item.tip;
-          card.appendChild(tip);
-        }
-
-        if (item.warning) {
-          const warning = document.createElement("div");
-          warning.className = "warning";
-          warning.textContent = item.warning;
-          card.appendChild(warning);
-        }
-
-        card.appendChild(button);
-        cardList.appendChild(card);
-      });
+      appendSection("Favourites", favourites);
+      appendSection(favourites.length ? "Everything else" : "Entries", normalItems);
     }
 
     searchInput.addEventListener("input", renderCards);
