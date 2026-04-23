@@ -28,12 +28,37 @@
       margin-bottom: 18px;
     }
 
+    .search {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid #333;
+      background: #1b1b1b;
+      color: #eee;
+      font-size: 1rem;
+      margin-bottom: 16px;
+      box-sizing: border-box;
+    }
+
+    .meta {
+      color: #bbb;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
     .card {
       background: #1b1b1b;
       border: 1px solid #333;
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
     }
 
     .tag {
@@ -43,7 +68,11 @@
       border: 1px solid rgba(98,210,111,0.4);
       border-radius: 999px;
       padding: 4px 8px;
-      margin-bottom: 8px;
+    }
+
+    .type-tag {
+      color: #ffd98b;
+      border-color: rgba(255,217,139,0.35);
     }
 
     h3 {
@@ -68,6 +97,16 @@
       margin-bottom: 10px;
     }
 
+    .tip {
+      color: #eee;
+      background: #242424;
+      border-left: 4px solid #62d26f;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+
     button {
       border: none;
       background: #62d26f;
@@ -77,41 +116,90 @@
       border-radius: 12px;
       font-size: 0.95rem;
     }
+
+    .empty {
+      color: #bbb;
+      border: 1px dashed #333;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(255,255,255,0.02);
+    }
   </style>
 </head>
 <body>
   <main class="app">
     <h1>Termux + Codex Cheat Sheet</h1>
-    <p class="sub">Small working reset version.</p>
+    <p class="sub">Small working version with real data cards.</p>
 
-    <section class="card">
-      <div class="tag">Getting Around</div>
-      <h3>Where am I?</h3>
-      <code id="cmd1">pwd</code>
-      <div class="text">Shows the folder you are currently standing in.</div>
-      <button onclick="copyCmd('cmd1', this)">Copy</button>
-    </section>
+    <input
+      id="searchInput"
+      class="search"
+      type="text"
+      placeholder="Search commands or prompts..."
+    >
 
-    <section class="card">
-      <div class="tag">Git</div>
-      <h3>Check what changed</h3>
-      <code id="cmd2">git status</code>
-      <div class="text">Shows changed files and what Git thinks is happening.</div>
-      <button onclick="copyCmd('cmd2', this)">Copy</button>
-    </section>
-
-    <section class="card">
-      <div class="tag">Local Server</div>
-      <h3>Start local server</h3>
-      <code id="cmd3">python -m http.server 8000</code>
-      <div class="text">Runs a local server so the page works properly in your browser.</div>
-      <button onclick="copyCmd('cmd3', this)">Copy</button>
-    </section>
+    <div id="meta" class="meta"></div>
+    <section id="cardList"></section>
   </main>
 
   <script>
-    async function copyCmd(id, button) {
-      const text = document.getElementById(id).innerText;
+    const items = [
+      {
+        category: "Getting Around",
+        type: "Command",
+        title: "Where am I?",
+        command: "pwd",
+        explanation: "Shows the folder you are currently standing in.",
+        tip: "Use this when lost."
+      },
+      {
+        category: "Getting Around",
+        type: "Command",
+        title: "Show files here",
+        command: "ls",
+        explanation: "Lists the files and folders in the current place.",
+        tip: ""
+      },
+      {
+        category: "Git",
+        type: "Command",
+        title: "Check what changed",
+        command: "git status",
+        explanation: "Shows changed files and what Git thinks is happening.",
+        tip: "Use this before add, commit, or push."
+      },
+      {
+        category: "Local Server",
+        type: "Command",
+        title: "Start local server",
+        command: "python -m http.server 8000",
+        explanation: "Runs a local server so the page works properly in your browser.",
+        tip: "Needed for copy buttons on mobile."
+      },
+      {
+        category: "Codex Prompt",
+        type: "Prompt",
+        title: "Plan before coding",
+        command: "Do not code yet. First:\n1. break down the task\n2. list files affected\n3. give a small step-by-step plan\n4. mention risks or gotchas\nKeep it short and practical.",
+        explanation: "Makes the AI plan first instead of barging in and redecorating.",
+        tip: ""
+      },
+      {
+        category: "Copy Whole Sequence",
+        type: "Command",
+        title: "Basic Git save flow",
+        command: "git status\ngit add .\ngit commit -m \"update\"\ngit push",
+        explanation: "Standard save and upload flow.",
+        tip: ""
+      }
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const meta = document.getElementById("meta");
+    const cardList = document.getElementById("cardList");
+
+    async function copyText(text, button) {
       try {
         await navigator.clipboard.writeText(text);
         const oldText = button.textContent;
@@ -127,6 +215,84 @@
         }, 1200);
       }
     }
+
+    function renderCards() {
+      const term = searchInput.value.toLowerCase();
+
+      const filtered = items.filter(item => {
+        const haystack = [
+          item.category,
+          item.type,
+          item.title,
+          item.command,
+          item.explanation,
+          item.tip
+        ].join(" ").toLowerCase();
+
+        return haystack.includes(term);
+      });
+
+      meta.textContent = filtered.length + " item" + (filtered.length === 1 ? "" : "s");
+
+      if (!filtered.length) {
+        cardList.innerHTML = '<div class="empty">Nothing matched.</div>';
+        return;
+      }
+
+      cardList.innerHTML = "";
+
+      filtered.forEach((item, index) => {
+        const card = document.createElement("section");
+        card.className = "card";
+
+        const tagRow = document.createElement("div");
+        tagRow.className = "tag-row";
+
+        const catTag = document.createElement("div");
+        catTag.className = "tag";
+        catTag.textContent = item.category;
+
+        const typeTag = document.createElement("div");
+        typeTag.className = "tag type-tag";
+        typeTag.textContent = item.type;
+
+        tagRow.appendChild(catTag);
+        tagRow.appendChild(typeTag);
+
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+
+        const code = document.createElement("code");
+        code.id = "cmd-" + index;
+        code.textContent = item.command;
+
+        const text = document.createElement("div");
+        text.className = "text";
+        text.textContent = item.explanation;
+
+        const button = document.createElement("button");
+        button.textContent = "Copy";
+        button.addEventListener("click", () => copyText(item.command, button));
+
+        card.appendChild(tagRow);
+        card.appendChild(title);
+        card.appendChild(code);
+        card.appendChild(text);
+
+        if (item.tip) {
+          const tip = document.createElement("div");
+          tip.className = "tip";
+          tip.textContent = "Tip: " + item.tip;
+          card.appendChild(tip);
+        }
+
+        card.appendChild(button);
+        cardList.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", renderCards);
+    renderCards();
   </script>
 </body>
 </html>
